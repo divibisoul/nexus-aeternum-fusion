@@ -116,12 +116,13 @@ test('N03 rejects signed envelopes outside shared 30-second Mesh clock skew', ()
     payload: { value: 'clock-skew-regression' },
   };
 
+  const now = Date.now();
   for (const offsetMs of [-30_001, 30_001]) {
     const signed = signSoulMeshMessage(
-      { ...base, id: `n03-clock-skew-${offsetMs}`, timestamp: Date.now() + offsetMs },
+      { ...base, id: `n03-clock-skew-${offsetMs}`, timestamp: now + offsetMs },
       secret,
     );
-    assert.equal(verifySoulMeshHmac(signed, secret), false);
+    assert.equal(verifySoulMeshHmac(signed, secret, now), false);
   }
 });
 
