@@ -99,7 +99,7 @@ test('N03 modern HMAC matches the N07 Go canonicalWire golden vector', () => {
   };
   const signed = signSoulMeshMessage(message, secret);
   assert.equal(signed.hmac, 'f149a9f325bc7962736ebcc3b26651583acde1383afc36de4fb5ad49e5c306a0');
-  assert.equal(verifySoulMeshHmac(signed, secret), true);
+  assert.equal(verifySoulMeshHmac(signed, secret, 1790000000000), true);
 });
 
 test('N03 rejects signed envelopes outside shared 30-second Mesh clock skew', () => {
