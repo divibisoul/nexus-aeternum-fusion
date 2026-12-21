@@ -6,6 +6,7 @@ on:
       - 'src/mesh/GoCanonicalJson.ts'
       - 'src/mesh/SoulMeshHmac.ts'
       - 'src/mesh/SoulMeshHmac.test.ts'
+      - 'scripts/ts-extension-loader.mjs'
       - '.github/workflows/n03-n07-hmac-conformance.yml'
 
 permissions:
@@ -21,4 +22,4 @@ jobs:
         with:
           node-version: 22
       - name: Run N03-N07 Go HMAC conformance test
-        run: node --experimental-strip-types --test src/mesh/SoulMeshHmac.test.ts
+        run: node --experimental-transform-types --loader ./scripts/ts-extension-loader.mjs --test src/mesh/SoulMeshHmac.test.ts
