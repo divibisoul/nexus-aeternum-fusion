@@ -1,0 +1,53 @@
+name: N02-N03 real-process Mesh E2E
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/n02-n03-real-process-e2e.mjs'
+      - '.github/workflows/n02-n03-real-process-e2e.yml'
+      - 'src/mesh/**'
+      - 'lib/soul-mesh/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: n02-n03-real-process-e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  real-process-pair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout N03 candidate
+        uses: actions/checkout@v4
+
+      - name: Checkout N02 candidate
+        uses: actions/checkout@v4
+        with:
+          repository: divibisoul/Eternium-
+          ref: c980a32fd8f19582ca7b1557184848b8924f0388
+          path: n02
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install N03 runtime dependencies
+        run: bun install --frozen-lockfile --production
+
+      - name: Install N02 runtime dependencies
+        working-directory: n02
+        run: npm install --ignore-scripts --no-audit --no-fund --omit=dev
+
+      - name: Run independent N02 and N03 servers with bidirectional authenticated requests
+        env:
+          SOUL_N02_WORKDIR: ${{ github.workspace }}/n02
+          SOUL_MESH_RUNTIME_BIN: bun
+          SOUL_TEST_N02_PORT: '18202'
+          SOUL_TEST_N03_PORT: '18203'
+        run: node scripts/n02-n03-real-process-e2e.mjs
