@@ -126,6 +126,7 @@ test('N03 rejects signed envelopes outside shared 30-second Mesh clock skew', ()
 });
 
 test('N03 verifies the N07 Go-signed legacy response golden vector', () => {
+  const secret = '01234567890123456789012345678901';
   const nonce = 'legacy-vector-nonce';
   const response = {
     protocol: 'soul-mesh/1' as const,
