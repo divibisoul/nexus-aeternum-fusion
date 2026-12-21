@@ -74,39 +74,31 @@ test('N03 rejects HMAC keys below the shared 32-byte Mesh minimum', () => {
   assert.equal(verifySoulMeshHmac({ ...message, nonce: '01234567890123456789012345678901', hmac: '0'.repeat(64) }, secret), false);
 });
 
-test('N03 canonical HMAC includes transport projection required by N07 1.1.0', () => {
+test('N03 modern HMAC matches the N07 Go canonicalWire golden vector', () => {
   const secret = '01234567890123456789012345678901';
+  const nonce = 'modern-vector-nonce';
   const message = {
     protocol: 'soul-mesh/1' as const,
     contractVersion: '1.1.0' as const,
-    id: 'n03-canonical-contract',
-    correlationId: 'n03-canonical-correlation',
+    id: 'modern-vector-1',
+    correlationId: 'modern-correlation',
     source: 'N03' as const,
     target: 'N07' as const,
     kind: 'request' as const,
-    capability: 'supergpu.execute',
-    payload: { values: [1, 2] },
-    timestamp: Date.now(),
-    meta: { transport: 'HTTP', nonce: 'n03canonicalnonce' },
+    capability: 'mesh.ping',
+    payload: {
+      z: '<tag>&',
+      a: { '10': 'ten', '2': 'two', line: '\\u2028' },
+      floatLarge: 1e6,
+      floatSmall: 1e-6,
+      floatNegative: -1e-5,
+    },
+    timestamp: 1790000000000,
+    nonce,
+    meta: { runtime: 'n03', transport: 'HTTP', encoding: 'json', version: '1.1.0', nonce },
   };
   const signed = signSoulMeshMessage(message, secret);
-  const unsigned = JSON.stringify({
-    protocol: signed.protocol,
-    contractVersion: signed.contractVersion,
-    id: signed.id,
-    correlationId: signed.correlationId,
-    source: signed.source,
-    target: signed.target,
-    kind: signed.kind,
-    capability: signed.capability ?? null,
-    payload: signed.payload,
-    timestamp: signed.timestamp,
-    transport: signed.meta?.transport,
-    meta: signed.meta ?? null,
-    nonce: signed.nonce,
-  });
-  const expected = createHmac('sha256', secret).update(unsigned).digest('hex');
-  assert.equal(signed.hmac, expected);
+  assert.equal(signed.hmac, 'f149a9f325bc7962736ebcc3b26651583acde1383afc36de4fb5ad49e5c306a0');
   assert.equal(verifySoulMeshHmac(signed, secret), true);
 });
 
