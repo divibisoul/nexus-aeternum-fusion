@@ -124,3 +124,28 @@ test('N03 rejects signed envelopes outside shared 30-second Mesh clock skew', ()
     assert.equal(verifySoulMeshHmac(signed, secret), false);
   }
 });
+
+test('N03 verifies the N07 Go-signed legacy response golden vector', () => {
+  const nonce = 'legacy-vector-nonce';
+  const response = {
+    protocol: 'soul-mesh/1' as const,
+    contractVersion: '1.1.0' as const,
+    id: 'legacy-vector-response',
+    correlationId: 'modern-correlation',
+    source: 'N07' as const,
+    target: 'N03' as const,
+    kind: 'response' as const,
+    capability: 'mesh.ping',
+    payload: {
+      z: '<tag>&',
+      a: { '10': 'ten', '2': 'two', line: '\u2028' },
+      floatLarge: 1e6,
+      floatSmall: 1e-6,
+      floatNegative: -1e-5,
+    },
+    timestamp: 1790000000000,
+    nonce,
+    hmac: 'f7ef15115ca97c0d41b19079a20a3d9cb0fe1be2d576b5b89e54ac0d0f41684e',
+  };
+  assert.equal(verifySoulMeshHmac(response as any, secret, 1790000000000), true);
+});
