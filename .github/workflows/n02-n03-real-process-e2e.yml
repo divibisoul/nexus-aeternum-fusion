@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: divibisoul/Eternium-
-          ref: c980a32fd8f19582ca7b1557184848b8924f0388
+          ref: ed202d38973f1d562adf7391d614e9194adcd110
           path: n02
 
       - uses: actions/setup-node@v4
