@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'scripts/n02-n03-real-process-e2e.mjs'
+      - 'scripts/soul-mesh-server.ts'
       - '.github/workflows/n02-n03-real-process-e2e.yml'
       - 'src/mesh/**'
       - 'lib/soul-mesh/**'
@@ -28,7 +29,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: divibisoul/Eternium-
-          ref: ed202d38973f1d562adf7391d614e9194adcd110
+          ref: 7bef74fce76c17a60a8f1bcf5b852c276bbb95b2
           path: n02
 
       - uses: actions/setup-node@v4
