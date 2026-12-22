@@ -17,6 +17,7 @@ const channels = {
 export const declaredN03Capabilities = () => [
   'mesh.handshake',
   'mesh.ping',
+  'mesh.health',
   'mesh.describe',
   'mesh.resident.describe@1.0.0',
   'capability.list',
@@ -130,6 +131,15 @@ export function createN03MeshRouter(): SoulMeshRouter {
     handler: 'N03.mesh.ping',
     echoed: message.payload,
     processedAt: Date.now(),
+  }));
+
+  router.register('mesh.health', () => ({
+    ok: true,
+    handler: 'N03.mesh.health',
+    nucleus: N03_NUCLEUS_ID,
+    status: 'online',
+    checkedAt: Date.now(),
+    contractVersion: '1.1.0',
   }));
 
   router.register('mesh.describe', () => {
