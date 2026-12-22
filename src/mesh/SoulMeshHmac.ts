@@ -1,4 +1,5 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import { canonicalGoStruct } from './GoCanonicalJson';
 
 function assertHmacSecret(secret: string): void {
   if (Buffer.byteLength(secret, 'utf8') < 32) throw new Error('SOUL_MESH_HMAC_SECRET_TOO_SHORT');
@@ -22,57 +23,57 @@ function nonceOf(message: WireMessage): string {
 
 /** Canonical 1.1.0 variant used by modern peers that keep nonce in meta. */
 function canonicalModernWithMeta(message: WireMessage, nonceValue: string): string {
-  return JSON.stringify({
-    protocol: message.protocol,
-    contractVersion: message.contractVersion,
-    id: message.id,
-    correlationId: message.correlationId,
-    source: message.source,
-    target: message.target,
-    kind: message.kind,
-    capability: message.capability ?? null,
-    payload: message.payload,
-    timestamp: message.timestamp,
-    transport: message.meta?.transport,
-    meta: message.meta ?? null,
-    nonce: nonceValue,
-  });
+  return canonicalGoStruct([
+    ['protocol', message.protocol],
+    ['contractVersion', message.contractVersion],
+    ['id', message.id],
+    ['correlationId', message.correlationId],
+    ['source', message.source],
+    ['target', message.target],
+    ['kind', message.kind],
+    ['capability', message.capability?.trim() ?? ''],
+    ['payload', message.payload],
+    ['timestamp', message.timestamp],
+    ['transport', message.meta?.transport ?? null],
+    ['meta', message.meta ?? null],
+    ['nonce', nonceValue],
+  ], ['timestamp']);
 }
 
 /** Compatibility variant used by legacy/current registration relays with top-level nonce and no meta. */
 function canonicalModernTopLevel(message: WireMessage, nonceValue: string): string {
-  return JSON.stringify({
-    protocol: message.protocol,
-    contractVersion: message.contractVersion,
-    id: message.id,
-    correlationId: message.correlationId,
-    source: message.source,
-    target: message.target,
-    kind: message.kind,
-    capability: message.capability ?? null,
-    payload: message.payload,
-    timestamp: message.timestamp,
-    nonce: nonceValue,
-  });
+  return canonicalGoStruct([
+    ['protocol', message.protocol],
+    ['contractVersion', message.contractVersion],
+    ['id', message.id],
+    ['correlationId', message.correlationId],
+    ['source', message.source],
+    ['target', message.target],
+    ['kind', message.kind],
+    ['capability', message.capability?.trim() ?? ''],
+    ['payload', message.payload],
+    ['timestamp', message.timestamp],
+    ['nonce', nonceValue],
+  ], ['timestamp']);
 }
 
 /** Compatibility variant retained for legacy N03↔N07 cognitive bridge envelopes. */
 function canonicalLegacy(message: WireMessage, nonceValue: string): string {
-  return JSON.stringify({
-    version: message.version ?? '1.0',
-    contractVersion: message.contractVersion,
-    messageId: message.messageId ?? message.id ?? '',
-    source: message.source,
-    target: message.target,
-    timestamp: message.timestamp,
-    nonce: nonceValue,
-    correlationId: message.correlationId,
-    type: message.type ?? (message.kind === 'error' ? 'ERROR' : 'TASK_RESULT'),
-    payload: {
-      capability: message.capability ?? '',
+  return canonicalGoStruct([
+    ['version', message.version ?? '1.0'],
+    ['contractVersion', message.contractVersion],
+    ['messageId', message.messageId ?? message.id ?? ''],
+    ['source', message.source],
+    ['target', message.target],
+    ['timestamp', message.timestamp],
+    ['nonce', nonceValue],
+    ['correlationId', message.correlationId],
+    ['type', message.type ?? (message.kind === 'error' ? 'ERROR' : 'TASK_RESULT')],
+    ['payload', {
+      capability: message.capability?.trim() ?? '',
       payload: message.payload ?? {},
-    },
-  });
+    }],
+  ], ['timestamp']);
 }
 
 function signaturesFor(message: WireMessage, secret: string, nonceValue: string): string[] {

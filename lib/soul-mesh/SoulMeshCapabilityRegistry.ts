@@ -33,6 +33,7 @@ export class SoulMeshCapabilityRegistry {
 export const createN03CapabilityRegistry = () => {
   const registry = new SoulMeshCapabilityRegistry();
   registry.register({ id: 'mesh.ping', version: '1.0.0', execution: 'native', description: 'Mesh liveness' });
+  registry.register({ id: 'mesh.health', version: '1.1.0', execution: 'native', description: 'N03 runtime and transport health' });
   registry.register({ id: 'mesh.describe', version: '1.0.0', execution: 'native', description: 'N03 identity and topology description' });
   registry.register({ id: 'capability.list', version: '1.0.0', execution: 'native', description: 'N03 capability discovery' });
   return registry;

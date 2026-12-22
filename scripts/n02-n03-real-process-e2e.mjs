@@ -140,7 +140,10 @@ try {
     "import { requestPeerCapability } from './api/soul-mesh/peer-client.ts';",
     "const r = await requestPeerCapability('N03', 'mesh.ping', { probe: 'N02_N03_REAL_PROCESS_PAIR' }, 5000, 0);",
     "if (r.kind !== 'response' || r.source !== 'N03' || r.target !== 'N02' || r.payload?.ok !== true || r.payload?.handler !== 'N03.mesh.ping') throw new Error('N02_TO_N03_CONTRACT_OR_HMAC_FAILED: ' + JSON.stringify(r));",
+    "const h = await requestPeerCapability('N03', 'mesh.health', { probe: 'N02_N03_SIGNED_HEALTH' }, 5000, 0);",
+    "if (h.kind !== 'response' || h.source !== 'N03' || h.target !== 'N02' || h.payload?.ok !== true || h.payload?.status !== 'online') throw new Error('N02_TO_N03_SIGNED_HEALTH_FAILED: ' + JSON.stringify(h));",
     "console.log('N02_TO_N03_REAL_PROCESS_E2E_PASS ' + JSON.stringify({ source: r.source, target: r.target, capability: r.capability, transport: 'HTTP', requestAuthentication: 'HMAC-SHA256', responseAuthentication: 'HMAC-SHA256', responsePayload: r.payload }));",
+    "console.log('N02_TO_N03_SIGNED_HEALTH_PASS ' + JSON.stringify({ source: h.source, target: h.target, capability: h.capability, requestAuthentication: 'HMAC-SHA256', responseAuthentication: 'HMAC-SHA256', responsePayload: h.payload }));",
   ].join('\n');
 
   const n02ClientEvidence = await runOneShot(
@@ -153,7 +156,7 @@ try {
       SOUL_MESH_N03_URL: n03Url + '/api/soul-mesh',
     },
   );
-  if (!n02ClientEvidence.includes('N02_TO_N03_REAL_PROCESS_E2E_PASS')) {
+  if (!n02ClientEvidence.includes('N02_TO_N03_REAL_PROCESS_E2E_PASS') || !n02ClientEvidence.includes('N02_TO_N03_SIGNED_HEALTH_PASS')) {
     throw new Error('N02 active peer client did not produce its real-process pass marker.\n' + n02ClientEvidence);
   }
 
