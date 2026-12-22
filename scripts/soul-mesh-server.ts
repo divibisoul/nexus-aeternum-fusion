@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { timingSafeEqual } from "node:crypto";
 import process from "node:process";
 import { createSoulMeshMessage, isSoulMeshMessage, type SoulMeshMessage } from "../lib/soul-mesh/SoulMeshProtocol.ts";
-import { signSoulMeshLegacyResponse, verifySoulMeshHmac } from "../src/mesh/SoulMeshHmac";
+import { signSoulMeshMessage, verifySoulMeshHmac } from "../src/mesh/SoulMeshHmac";
 import { createN03MeshRouter, declaredN03Capabilities } from "../src/mesh/N03MeshRuntime";
 
 const HOST = process.env.SOUL_MESH_HOST ?? "0.0.0.0";
@@ -77,9 +77,7 @@ function meshAuthorized(req: IncomingMessage, message: SoulMeshMessage): boolean
 }
 
 function responseMessage(request: SoulMeshMessage, payload: unknown, kind: "response" | "error" = "response") {
-  const secret = process.env.SOUL_MESH_HMAC_SECRET?.trim();
-  if (secret) return signSoulMeshLegacyResponse(request, payload, kind, secret);
-  return createSoulMeshMessage({
+  const response = createSoulMeshMessage({
     source: request.target,
     target: request.source,
     kind,
@@ -87,6 +85,8 @@ function responseMessage(request: SoulMeshMessage, payload: unknown, kind: "resp
     correlationId: request.correlationId,
     payload,
   });
+  const secret = process.env.SOUL_MESH_HMAC_SECRET?.trim();
+  return secret ? signSoulMeshMessage(response, secret) : response;
 }
 
 function respond(res: ServerResponse, request: SoulMeshMessage, payload: unknown, status = 200) {
