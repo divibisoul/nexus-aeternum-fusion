@@ -7,13 +7,13 @@ N03 is an independent AI nucleus specialized in auditory perception, speech and 
 | Area | Implemented | Integrated | Tested | State |
 |---|---:|---:|---:|---|
 | Identity/protocol | 100% | 100% | structural | CLOSED |
-| Five peer relationships | 100% | 100% | live runtime pending | VALIDATION |
+| Six peer relationships (N01, N02, N04, N05, N06, N07) | 100% registered | 100% configured | live runtime pending | VALIDATION |
 | Mesh input | 100% | 100% | runtime pending | VALIDATION |
 | Mesh output | 100% | 100% | runtime pending | VALIDATION |
 | Agent layer | 100% | 100% | structural | CLOSED |
 | Capability registry | 100% | 100% | structural | CLOSED |
 | Perception exposer | 100% | 100% | runtime pending | VALIDATION |
-| Audio/speech | 100% declared; 4 canonical handlers wired | 100% wired handlers | provider/live E2E pending | VALIDATION |
+| Audio/speech | 7 implemented IDs; 4 adapter-required | 7 implemented handlers wired | provider/live E2E pending | VALIDATION |
 | Capability discovery | 100% | 100% | runtime pending | VALIDATION |
 | HMAC security boundary | 100% implementation | 100% opt-in by secret | runtime pending | VALIDATION |
 | Resilient HTTP/realtime transport | 100% structural | 100% | runtime pending | VALIDATION |
@@ -21,13 +21,13 @@ N03 is an independent AI nucleus specialized in auditory perception, speech and 
 
 ## N03-owned intelligence
 
-Canonical executable audio capabilities include `audio.transcribe`, `audio.analyze.emotion`, `speech.synthesize` and the new `audio.transform`. `N03CapabilityRuntime` owns deterministic PCM16/WAV transformation and delegates document artifacts to N04 `artifact.analyze` with correlation preservation. Additional declared capabilities remain contracts until a real runtime handler is supplied; they are not reported as implemented merely because they are listed.
+The seven registry entries marked `implemented` are `audio.transcribe`, `speech.synthesize`, `audio.transform`, `audio.analyze.emotion`, `speech.translate`, `audio.summarize` and `speaker.identify`. `speaker.identify` means diarization/turn segmentation, not personal identity. The four `adapter-required` entries are `audio.listen.continuous`, `audio.denoise`, `audio.transcribe.whisper@1.0.0` and `speech.synthesize.kokoro@1.0.0`. `N03CapabilityRuntime` owns deterministic PCM16/WAV transformation and delegates document artifacts to N04 `artifact.analyze` with correlation preservation. Additional declared capabilities remain contracts until a real runtime handler is supplied; they are not reported as implemented merely because they are listed.
 
 The existing router and agent registry remain authoritative. The Mesh layer delegates execution to those existing handlers instead of duplicating perception or audio engines.
 
 ## Mesh topology
 
-N03 has five bidirectional peer relationships: N01, N02, N04, N05 and N06. Registration now targets all five configured peer endpoints. Peer discovery and transport negotiation remain additive.
+N03 has six bidirectional peer relationships: N01, N02, N04, N05, N06 and N07. Registration targets all six configured peer endpoints. This is structural registration, not proof that all six processes are reachable or that a capability transaction completed.
 
 ## Security
 
