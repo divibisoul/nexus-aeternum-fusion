@@ -7,13 +7,13 @@ N03 is an independent AI nucleus specialized in auditory perception, speech and 
 | Area | Implemented | Integrated | Tested | State |
 |---|---:|---:|---:|---|
 | Identity/protocol | 100% | 100% | structural | CLOSED |
-| Five peer relationships | 100% | 100% | live runtime pending | VALIDATION |
+| Six peer relationships | 100% declared | 100% registered | live runtime pending | VALIDATION |
 | Mesh input | 100% | 100% | runtime pending | VALIDATION |
 | Mesh output | 100% | 100% | runtime pending | VALIDATION |
 | Agent layer | 100% | 100% | structural | CLOSED |
 | Capability registry | 100% | 100% | structural | CLOSED |
 | Perception exposer | 100% | 100% | runtime pending | VALIDATION |
-| Audio/speech | 100% declared; 4 canonical handlers wired | 100% wired handlers | provider/live E2E pending | VALIDATION |
+| Audio/speech | 7 registry capabilities with handlers; 4 adapter-required | 7 handlers registered in N03MeshRuntime | unit/contract tests present; provider/live E2E pending | VALIDATION |
 | Capability discovery | 100% | 100% | runtime pending | VALIDATION |
 | HMAC security boundary | 100% implementation | 100% opt-in by secret | runtime pending | VALIDATION |
 | Resilient HTTP/realtime transport | 100% structural | 100% | runtime pending | VALIDATION |
@@ -21,13 +21,13 @@ N03 is an independent AI nucleus specialized in auditory perception, speech and 
 
 ## N03-owned intelligence
 
-Canonical executable audio capabilities include `audio.transcribe`, `audio.analyze.emotion`, `speech.synthesize` and the new `audio.transform`. `N03CapabilityRuntime` owns deterministic PCM16/WAV transformation and delegates document artifacts to N04 `artifact.analyze` with correlation preservation. Additional declared capabilities remain contracts until a real runtime handler is supplied; they are not reported as implemented merely because they are listed.
+The current registry contains seven capabilities marked `implemented` and four marked `adapter-required`. N03MeshRuntime registers all seven implemented capabilities: `audio.transcribe`, `speech.synthesize`, `audio.transform`, `audio.analyze.emotion`, `speech.translate`, `audio.summarize` and `speaker.identify`. The six provider-backed handlers use the Gemini adapter; `audio.transform` performs deterministic PCM16/WAV work and delegates document artifacts to N04 `artifact.analyze` with correlation preservation. The four adapter-required capabilities remain unbound unless their real local adapters are executable. Unit fixtures validate dispatch contracts but do not prove a live Gemini provider transaction; provider/live E2E remains pending.
 
 The existing router and agent registry remain authoritative. The Mesh layer delegates execution to those existing handlers instead of duplicating perception or audio engines.
 
 ## Mesh topology
 
-N03 has five bidirectional peer relationships: N01, N02, N04, N05 and N06. Registration now targets all five configured peer endpoints. Peer discovery and transport negotiation remain additive.
+N03 has six bidirectional peer relationships: N01, N02, N04, N05, N06 and N07. Registration targets all six configured peer endpoints. Peer discovery and transport negotiation remain additive.
 
 ## Security
 
@@ -52,3 +52,12 @@ N03 structural implementation is **100% of the currently defined engineering sco
 ## Lote 3 additive closure — 2026-10-05
 
 `src/mesh/N03CapabilityRuntime.ts` and its tests were added without removing the existing N03 handler path. `audio.transcribe` now has an explicit canonical runtime binding, `audio.transform` has a real local implementation with fail-closed validation, and document artifacts delegate to N04 rather than duplicating document analysis.
+
+
+## RO-CICLO-05 capability parity audit — 2026-12-25
+
+Registry/handler parity is now tested directly against createN03MeshRouter(). Every capability marked implemented must appear among active router agents; adapter-required entries are not counted as executable merely because they are declared. The current count is 7 implemented / 4 adapter-required (11 unique IDs).
+
+The Gemini unit fixture in N03CapabilityRuntime.test.ts intercepts fetch and returns request-aware mock responses, including an inlineData audio part for TTS. This is contract/unit coverage only. It is not a live Gemini provider test. The previous PR #45 failure (GEMINI_TTS_AUDIO_NOT_RETURNED) was caused by a text-only fixture; stacked PR #46 corrected the fixture and its CI runs #191 and #64 passed. The separate N03↔N02 HMAC/E2E path is tracked in PR #49; it does not prove Gemini provider execution.
+
+The README and this status file must remain aligned: six peers (including N07), seven wired handlers, four adapter-required capabilities, and provider/live E2E still pending.
