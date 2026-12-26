@@ -1,0 +1,29 @@
+name: N03 audio registry parity
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'fix/n03-audio-count-final-2026-10-05'
+    paths:
+      - 'src/mesh/N03AudioCapabilityRegistry.ts'
+      - 'src/mesh/N03AudioCapabilityRegistry.test.ts'
+      - 'src/mesh/N03MeshRuntime.ts'
+      - '.github/workflows/n03-audio-registry-parity.yml'
+permissions:
+  contents: read
+concurrency:
+  group: n03-audio-registry-parity-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Registry and active-router parity
+        run: npx --yes tsx --test src/mesh/N03AudioCapabilityRegistry.test.ts
