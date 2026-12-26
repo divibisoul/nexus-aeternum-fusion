@@ -1,3 +1,4 @@
+// Runtime note: this suite must run under Bun because the N03 mesh runtime imports Bun-native modules.
 import { test } from 'bun:test';
 import { N03_AUDIO_CAPABILITIES, hasAudioCapability } from './N03AudioCapabilityRegistry';
 
