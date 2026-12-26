@@ -1,4 +1,5 @@
 name: N03 audio registry parity
+# The parity gate validates the real router registry under Bun, not a Node compatibility shim.
 on:
   workflow_dispatch:
   push:
