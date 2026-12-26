@@ -168,7 +168,15 @@ export function createN03MeshRouter(): SoulMeshRouter {
 // Additive canonical runtime bindings. The older handlers above remain preserved
 // for compatibility/history; these registrations become the active execution boundary.
 export function registerN03CapabilityRuntime(router: SoulMeshRouter, runtime = new N03CapabilityRuntime()): SoulMeshRouter {
-  router.register('audio.transcribe', message => runtime.execute('audio.transcribe', message.payload));
-  router.register('audio.transform', message => runtime.execute('audio.transform', message.payload));
+  // SoulMeshRouter.register also registers an agent and rejects duplicate agent IDs.
+  // Preserve any existing handler; add only capabilities that are not already active.
+  const active = new Set(router.listAgents().flatMap(agent => agent.capabilities));
+  if (!active.has('audio.transcribe')) {
+    router.register('audio.transcribe', message => runtime.execute('audio.transcribe', message.payload));
+    active.add('audio.transcribe');
+  }
+  if (!active.has('audio.transform')) {
+    router.register('audio.transform', message => runtime.execute('audio.transform', message.payload));
+  }
   return router;
 }
