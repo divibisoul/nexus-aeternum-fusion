@@ -1,0 +1,56 @@
+# N03 — CC–RO Generative Governance
+
+**Owner:** N03 auditory perception, audio, speech and multimodal media transformation.  
+**State:** proposed per-nucleus optimization contract; current executable and adapter-required counts must be reconciled against exact HEAD.
+
+## Foundations
+- Identity/provenance of audio artifact, source, speaker claim, language, timestamps, model/provider, transformation and result.
+- Signal integrity, privacy, consent, retention and scope.
+- Separation of media observation, model interpretation, inference and human-verified identity/emotion claims.
+- Typed artifacts and stable correlation across downstream consumers.
+- Ownership of native audio/speech handlers.
+
+## Principles
+- N03 owns perception and speech transformations; N04 owns downstream document/tool/workflow execution; N02/N05 may reason over authorized transcripts; N06 may use the output in cognitive support.
+- Audio input is not automatically safe, truthful, consented or correctly attributed.
+- A declared registry capability is not a handler; a wired handler is not a live provider result.
+- Preserve raw/derived artifact relationships and transformation lineage.
+- Never infer speaker identity, emotion, diagnosis or intent as certain from a model score alone.
+
+## Operational rules
+1. Inspect current registry, router, handler, provider adapter, tests and active branches before editing capability counts.
+2. Maintain explicit states: DECLARED, ADAPTER_REQUIRED, REGISTERED, EXECUTABLE, TESTED, INTEGRATED, ONLINE_VERIFIED.
+3. Reconcile conflicting snapshots: MESH_STATUS describes four canonical handlers wired; PR #42 describes seven implemented plus four adapter-required. Do not select a count without inspecting exact current registry and handler tests.
+4. Bind every transcript/transform to artifact hash, source, model/provider/version, language, timestamp range, parameters and correlation.
+5. Validate file/container/codec/size/duration/sample rate/channel count and malformed/truncated inputs; fail closed for unsupported media.
+6. Separate audio.transcribe, speech.synthesize, audio.analyze.emotion, audio.summarize, audio.listen.continuous, audio.denoise, speaker.identify, speech.translate and audio.transform by actual contract and handler.
+7. Keep credentials server-side; never put provider secrets in mobile clients or Git.
+8. For continuous listening and speaker processing, require explicit permission, retention limits and cancellation/stop behavior.
+9. For a failure or unknown, pause only the affected media path; branch investigation across codec, provider, model, contract, permission and downstream consumer possibilities.
+10. Pair preventive mechanisms (validation, consent, provenance, size/time bounds) with generative ones (new adapter, transform, composition or resilience capability).
+11. Test privacy leakage, replay, cancellation, malformed media, empty/oversized input, provider outage, retry and downstream artifact integrity.
+12. Revisit derived transcripts and downstream decisions when provider/model or source evidence changes.
+
+## Functional affinity
+- N02: semantic analysis/reasoning over authorized transcripts; N02 remains owner of reasoning.
+- N04: document/artifact analysis and workflow execution; pass typed artifacts and metadata, not hidden N03 state.
+- N05: conversation/inference and retrieval can cite transcript chunks; N05 owns retrieval and answer generation.
+- N06: cognitive support can consume transcripts only under authorization and provenance.
+- N01/N07: Mesh identity, correlation, routing, resource admission and bounded execution; neither owns the audio model.
+- SARA/CCRO: audit media-processing decisions and evidence without storing sensitive raw audio beyond policy.
+
+## Required input/output contract
+Input: artifact/source reference, media type, codec, size/duration, language/task, caller/scope/consent, model/provider constraints, correlation/idempotency, resource/time budget.
+
+Output: typed artifact/result, hash, transformation lineage, model/provider/version, time offsets, confidence semantics, warnings, evidence refs, privacy/retention metadata, trace/correlation and explicit execution status.
+
+## Known work and unresolved gates
+- N03 current README describes adapter-required paths and E2E commissioning as pending.
+- PR #42 corrected the registry test to seven implemented and four adapter-required; MESH_STATUS still describes four canonical handlers wired. Reconcile exact HEAD before promoting.
+- PR #49 aligns HMAC with N07 Go canonical envelope; exact cross-language ingress/egress response tests remain necessary.
+- Earlier audio work includes Gemini, Whisper/Kokoro, Google Cloud Speech/TTS and Hugging Face Transformers. Confirm which adapters are actually present and executable on current HEAD.
+- Five core peer links are structurally declared; live bidirectional capability execution is not proven by health/ping.
+- Workflow fan-out was paused/manual in the forensic snapshot; exact-head CI and live provider E2E remain gates.
+
+## Optimization acceptance
+Require real handler tests for each advertised capability, privacy/security/negative/boundary tests, exact provider provenance, Mesh correlation, CI on exact commit and a live provider/peer result before declaring integration. Unit fixtures alone do not prove audio service operation.
