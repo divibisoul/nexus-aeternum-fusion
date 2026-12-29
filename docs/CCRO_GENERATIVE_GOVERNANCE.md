@@ -54,3 +54,20 @@ Output: typed artifact/result, hash, transformation lineage, model/provider/vers
 
 ## Optimization acceptance
 Require real handler tests for each advertised capability, privacy/security/negative/boundary tests, exact provider provenance, Mesh correlation, CI on exact commit and a live provider/peer result before declaring integration. Unit fixtures alone do not prove audio service operation.
+
+
+## Cross-cutting addendum — perspective exchange, unknown gaps and retrospective descent
+
+**State:** proposed domain application; not a runtime or production claim.  
+**Source:** current SOUL/CC–RO direction received 2026-12-28; technical synthesis, not a verbatim history export.
+
+- Preserve perspectives with different scopes or levels of detail. A narrower perspective may still contribute a missing distinction, source, boundary case or mechanism to a broader one.
+- Compare both directions (A→B and B→A); record the third result as a separately identified artifact. Do not force equivalence, discard either source, or treat greater breadth as proof.
+- A capability label without handler, provider, input/output contract, consent, provenance, failure behavior and tests is a GAP/UNKNOWN state, not proof of absence and not permission to invent an implementation.
+- Branch investigation across codec/container, provider/model, permissions/consent, handler, runtime, artifact lineage and downstream consumer. One gap may reveal multiple dependent questions; each candidate needs its own identity and provenance.
+- When later evidence changes an audio capability's interpretation, revisit affected earlier registry and contract layers append-only. Preserve what the earlier version actually declared; do not rewrite history.
+- For each audio/speech cycle, preserve raw/derived artifact identity, source hash where available, provider/model/version, language/time offsets, consent/retention, correlation, operation status and observed fruit.
+- Keep model interpretation separate from verified speaker identity, emotion, diagnosis or intent. An unknown or low-confidence result remains explicit.
+- This addendum does not resolve the existing four-wired-handler versus seven-implemented/four-adapter-required discrepancy. Exact-HEAD registry, router, provider and tests remain the authority.
+
+**Acceptance:** bidirectional perspective traces, a third artifact with provenance, gap-to-investigation links, exact-handler tests, privacy/consent tests, and real provider/peer evidence before integrated or online status.
