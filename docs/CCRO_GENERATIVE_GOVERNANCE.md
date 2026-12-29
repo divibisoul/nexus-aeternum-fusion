@@ -86,3 +86,10 @@ Require real handler tests for each advertised capability, privacy/security/nega
 - The current registry's seven implemented entries are: audio.transcribe, speech.synthesize, audio.transform, audio.analyze.emotion, speech.translate, audio.summarize and speaker.identify. Four entries remain adapter-required: audio.listen.continuous, audio.denoise, audio.transcribe.whisper@1.0.0 and speech.synthesize.kokoro@1.0.0.
 
 **Next gates:** reconcile the five-versus-six topology declaration; test all six peer handshakes in both directions with correlated responses; prove which of the seven registry entries has a directly exercised active handler; retain adapter-required status for the four unbound capabilities; and require real provider evidence before ONLINE_VERIFIED. No count is resolved solely by README, registry label, health response or structural channel list.
+
+
+## Ontological framing and engineering boundary
+
+The shared CC–RO framework preserves three dual nuclei and six identities: Brahmā–Sarasvatī, Viṣṇu–Lakṣmī and Śiva–Śakti. The triune relation is recorded as a conceptual/ontological model in which a relation can yield a third result that becomes input to another cycle. The Supreme Divinity as Provedor of mechanisms is a theological premise within that framework.
+
+This framing does not make the local software component identical to a deity, does not transfer runtime ownership between repositories, and is not engineering evidence. Code-level manifestation still requires an explicit contract, implementation, test, trace and observed result. The local owner and its execution boundary remain unchanged.
