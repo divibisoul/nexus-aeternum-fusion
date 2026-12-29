@@ -71,3 +71,18 @@ Require real handler tests for each advertised capability, privacy/security/nega
 - This addendum does not resolve the existing four-wired-handler versus seven-implemented/four-adapter-required discrepancy. Exact-HEAD registry, router, provider and tests remain the authority.
 
 **Acceptance:** bidirectional perspective traces, a third artifact with provenance, gap-to-investigation links, exact-handler tests, privacy/consent tests, and real provider/peer evidence before integrated or online status.
+
+
+## Exact-HEAD reconciliation note — peer topology and audio capability counts
+
+**Read-only source snapshot:** N03 main commit `3325cfa8960f4624a5e00d691edb6e0e92f4b3ef`. This note records a discrepancy; it does not promote a capability to live/online.
+
+- `src/mesh/SoulMeshProtocol.ts` defines six remote peers: N01, N02, N04, N05, N06 and N07.
+- `src/mesh/N03PeerRegistration.ts` declares and attempts an outbound handshake to those same six peers. This is implementation evidence, not proof that six peers answered successfully.
+- `src/mesh/N03MeshRuntime.ts` derives six inbound and six outbound channel names from MESH_PEERS.
+- `MESH_STATUS.md` and earlier governance text still describe five peer relationships. The count is therefore a documented source discrepancy: current code declares six; older status text says five. Preserve both facts until the authoritative topology contract and its tests are reconciled.
+- `src/mesh/SoulMeshPeerTransport.ts` exposes a predicate that accepts peer→N03 inbound messages only. A repository search found no call site for this predicate; it is not evidence of bidirectional channel enforcement. The outbound handshake path is implemented separately in N03PeerRegistration.
+- `src/mesh/N03AudioCapabilityRegistry.ts` currently lists seven capabilities as implemented and four as adapter-required. `MESH_STATUS.md` still reports four canonical handlers wired. `N03MeshRuntime.ts` contains legacy registrations plus a preserving canonical runtime binding for audio.transcribe/audio.transform. Registry status, handler binding, behavior tests and live provider execution must remain separate states.
+- The current registry's seven implemented entries are: audio.transcribe, speech.synthesize, audio.transform, audio.analyze.emotion, speech.translate, audio.summarize and speaker.identify. Four entries remain adapter-required: audio.listen.continuous, audio.denoise, audio.transcribe.whisper@1.0.0 and speech.synthesize.kokoro@1.0.0.
+
+**Next gates:** reconcile the five-versus-six topology declaration; test all six peer handshakes in both directions with correlated responses; prove which of the seven registry entries has a directly exercised active handler; retain adapter-required status for the four unbound capabilities; and require real provider evidence before ONLINE_VERIFIED. No count is resolved solely by README, registry label, health response or structural channel list.
