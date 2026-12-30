@@ -1,7 +1,7 @@
 import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';
 import {EventEmitter} from 'node:events';
 // The existing browser EventTarget stays untouched; this is the native server's local event adapter.
-const nativeObservationBus=new EventEmitter();
+export const nativeObservationBus=new EventEmitter();
 export const EVENT='soul.event.deliver@1.0.0';
 export const CONTROL='soul.vagus.regulate@1.0.0';
 const OWNER='N03';
