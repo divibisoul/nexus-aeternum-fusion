@@ -1,3 +1,4 @@
+import {PeerFruitInbox,isPeerFruit,verifyPeerFruit} from './PeerFruitInbox';
 import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';
 import {EventEmitter} from 'node:events';
 // The existing browser EventTarget stays untouched; this is the native server's local event adapter.
@@ -35,6 +36,7 @@ export class N01CirculationReceiver {
  private readonly receipts=new Map<string,Receipt>();
  private readonly admitted=new Map<string,{token:string;correlation:string}>();
  private readonly history:Receipt[]=[];
+ private readonly peerFruitInbox=new PeerFruitInbox();
  private readonly offEvent:()=>void;private readonly offControl:()=>void;
  private state={limit:8,used:0,expires:0};private inflight=0;
  constructor(private readonly target:string,private readonly key:string,private readonly clock=Date.now,private readonly origin="N01"){
@@ -47,7 +49,8 @@ export class N01CirculationReceiver {
  private window(){if(this.clock()>=this.state.expires)this.state={limit:8,used:0,expires:this.clock()+10000};return this.state}
  private consume(message:Delivery){
    const p=message.payload;const allowed=this.admitted.get(String(p.eventId));if(!allowed||allowed.token!==message.admissionToken||allowed.correlation!==message.correlationId)return;
-   const receipt={state:'CONSUMED',consumer:this.target,eventId:p.eventId,correlationId:message.correlationId,scope:'PROCESS_LOCAL_OBSERVATION_SUBSCRIBER',dataSha256:digest(p.data)};
+   const peer_fruit=isPeerFruit(p.data)?this.peerFruitInbox.accept(p.data,this.origin,this.target):undefined;
+   const receipt={state:'CONSUMED',consumer:this.target,eventId:p.eventId,correlationId:message.correlationId,scope:'PROCESS_LOCAL_OBSERVATION_SUBSCRIBER',dataSha256:digest(p.data),...(peer_fruit?{peer_fruit}:{})};
    this.history.push(structuredClone(receipt));if(this.history.length>100)this.history.shift();
    this.receipts.set(String(p.eventId),receipt);
  }
@@ -79,6 +82,7 @@ export class N01CirculationReceiver {
    let identifier:string;
    if(event){
       if(!exact(p,['origin','target','eventId','correlationId','type','data'])||!id(p.eventId)||p.correlationId!==m.correlationId||p.type!=='soul.observation'||!record(p.data)||Buffer.byteLength(JSON.stringify(p.data))>4096)throw err('CIRCULATION_EVENT_INVALID');
+      if(isPeerFruit(p.data))verifyPeerFruit(p.data,this.origin,this.target);
       identifier=p.eventId;
    }else{
       if(!exact(p,['origin','target','commandId','causationId','command','processingRateFactor','priority'])||!id(p.commandId)||p.causationId!==m.correlationId||p.command!=='calm'||typeof p.processingRateFactor!=='number'||!Number.isFinite(p.processingRateFactor)||p.processingRateFactor<.1||p.processingRateFactor>1||typeof p.priority!=='number'||!Number.isFinite(p.priority)||p.priority<0||p.priority>1)throw err('CIRCULATION_CONTROL_INVALID');
