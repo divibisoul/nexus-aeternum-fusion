@@ -1,3 +1,4 @@
+import {EVENT as N01_EVENT, CONTROL as N01_CONTROL, receiveN01Circulation, n01CirculationReady} from '../src/soul-mesh/N01CirculationReceiver';
 import {callSara} from '../lib/soul-mesh/SaraMeshClient';
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { timingSafeEqual } from "node:crypto";
@@ -16,6 +17,7 @@ const MAX_CLOCK_SKEW_MS = 30_000;
 const REPLAY_WINDOW_MS = 5 * 60_000;
 const seenRequests = new Map<string, number>();
 const router = createN03MeshRouter();
+if(n01CirculationReady()){router.register(N01_EVENT,receiveN01Circulation);router.register(N01_CONTROL,receiveN01Circulation);}
 
 function writeJson(res: ServerResponse, status: number, value: unknown) {
   const body = JSON.stringify(value);
@@ -65,6 +67,7 @@ function meshAuthorized(req: IncomingMessage, message: SoulMeshMessage): boolean
   const secret = process.env.SOUL_MESH_HMAC_SECRET?.trim();
   if (secret && verifySoulMeshHmac({ ...message, nonce: (message as any).nonce ?? req.headers['x-soul-mesh-nonce'], hmac: (message as any).hmac ?? req.headers['x-soul-mesh-hmac'] } as any, secret)) return true;
 
+  if(message.capability===N01_EVENT||message.capability===N01_CONTROL)return false;
   if(message.capability?.startsWith("sara.")&&(message.capability.includes("@")||(process.env.SOUL_SARA_MESH_MODE??"direct")!=="direct"))return false;
   const token = process.env.SOUL_MESH_TOKEN?.trim();
   const authorization = typeof req.headers.authorization === "string" ? req.headers.authorization.trim() : "";
@@ -138,7 +141,7 @@ const server = createServer(async (req, res) => {
         nucleus: NUCLEUS,
         status: "AVAILABLE",
         evidenceState: "STRUCTURAL",
-        capabilities: declaredN03Capabilities(),
+        capabilities: [...declaredN03Capabilities(),...(n01CirculationReady()?[N01_EVENT,N01_CONTROL]:[])],
         executableCapabilities: [...new Set(router.listAgents().flatMap(agent => agent.capabilities))],
         transport: {
           protocol: "http",
@@ -195,7 +198,8 @@ const server = createServer(async (req, res) => {
       respond(res, value, payload, 200);
     } catch (error) {
       const code = error instanceof Error ? error.message : String(error);
-      const status = code.startsWith("CAPABILITY_HANDLER_NOT_REGISTERED") ? 501 : 502;
+      const e=error as Error & {status?:number};
+      const status = (value.capability===N01_EVENT||value.capability===N01_CONTROL)&&typeof e.status==="number"?e.status:code.startsWith("CAPABILITY_HANDLER_NOT_REGISTERED") ? 501 : 502;
       respond(res, value, { code, nucleus: NUCLEUS }, status);
     }
   } catch (error) {
@@ -216,7 +220,7 @@ server.listen(PORT, HOST, () => {
     discovery: "/mesh/discovery",
     ingress: CANONICAL_INGRESS,
     legacyIngress: LEGACY_INGRESS,
-    capabilityCount: declaredN03Capabilities().length,
+    capabilityCount: declaredN03Capabilities().length+(n01CirculationReady()?2:0),
   }));
 });
 
