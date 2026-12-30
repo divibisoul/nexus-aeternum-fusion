@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto';
+import {observeSandhiEffect,sandhiObservationEnabled} from '../soul-mesh/SandhiObservation';
 import { analyzeEmotion, synthesizeSpeech, summarizeAudio, transcribeAudio, translateAudio, identifySpeakers } from './GeminiAudioAdapter';
 import { N03_AUDIO_CAPABILITIES } from './N03AudioCapabilityRegistry';
 import { SoulMeshRouter } from './SoulMeshRouter';
@@ -171,6 +173,30 @@ export function createN03MeshRouter(): SoulMeshRouter {
 // for compatibility/history; these registrations become the active execution boundary.
 export function registerN03CapabilityRuntime(router: SoulMeshRouter, runtime = new N03CapabilityRuntime()): SoulMeshRouter {
   router.registerPreservingPrevious('audio.transcribe', message => runtime.execute('audio.transcribe', message.payload));
-  router.registerPreservingPrevious('audio.transform', message => runtime.execute('audio.transform', message.payload));
+  router.registerPreservingPrevious('audio.transform', async message => {
+    const result = await runtime.execute('audio.transform', message.payload);
+    // Local PCM transformation only. Identity, delegated artefacts and failed operations are not fruits.
+    if (sandhiObservationEnabled()) {
+      try {
+        const input=message.payload as Record<string,unknown>;
+        const output=result as Record<string,unknown>;
+        if(output.transformed===true&&['normalize-pcm16','mono-pcm16'].includes(String(output.operation))&&typeof input.data==='string'&&typeof output.data==='string'){
+          const inBytes=Buffer.from(input.data.trim(),'base64'), outBytes=Buffer.from(output.data,'base64');
+          const digest=(b:Buffer)=>createHash('sha256').update(b).digest('hex');
+          const inHash=digest(inBytes),outHash=digest(outBytes);
+          if(inHash!==outHash)observeSandhiEffect({
+            operation:'audio.transform',correlation:message.correlationId,origin:message.source,
+            structuring:'Validated local PCM16 transformation',manifesting:'Changed local PCM16 bytes',
+            input:{sha256:inHash,bytes:inBytes.length,operation:input.operation,mimeType:input.mimeType},
+            validation:{sha256:inHash,operation:output.operation,sourceMimeType:output.sourceMimeType,targetMimeType:output.targetMimeType,localPcmTransformConfirmed:true},
+            effect:{sha256:outHash,bytes:outBytes.length,operation:output.operation,transformed:true},
+            beginMeasure:{inputBytes:inBytes.length},middleMeasure:{localPcmTransformConfirmed:true},endMeasure:{outputBytes:outBytes.length,changed:true},
+            scope:'PROCESS_LOCAL_PCM16_WAV_TRANSFORM',
+          });
+        }
+      }catch{/* Original transform result is independent of Sandhi observation. */}
+    }
+    return result;
+  });
   return router;
 }
