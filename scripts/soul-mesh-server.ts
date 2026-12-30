@@ -1,3 +1,4 @@
+import {callSara} from '../lib/soul-mesh/SaraMeshClient';
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import process from "node:process";
@@ -64,6 +65,7 @@ function meshAuthorized(req: IncomingMessage, message: SoulMeshMessage): boolean
   const secret = process.env.SOUL_MESH_HMAC_SECRET?.trim();
   if (secret && verifySoulMeshHmac({ ...message, nonce: (message as any).nonce ?? req.headers['x-soul-mesh-nonce'], hmac: (message as any).hmac ?? req.headers['x-soul-mesh-hmac'] } as any, secret)) return true;
 
+  if(message.capability?.startsWith("sara.")&&(message.capability.includes("@")||(process.env.SOUL_SARA_MESH_MODE??"direct")!=="direct"))return false;
   const token = process.env.SOUL_MESH_TOKEN?.trim();
   const authorization = typeof req.headers.authorization === "string" ? req.headers.authorization.trim() : "";
   if (token && /^Bearer\s+/i.test(authorization)) {
@@ -189,7 +191,7 @@ const server = createServer(async (req, res) => {
     }
 
     try {
-      const payload = await router.dispatch(value);
+      const payload = value.capability?.startsWith("sara.") ? await callSara(value.capability,value.payload,value.correlationId) : await router.dispatch(value);
       respond(res, value, payload, 200);
     } catch (error) {
       const code = error instanceof Error ? error.message : String(error);

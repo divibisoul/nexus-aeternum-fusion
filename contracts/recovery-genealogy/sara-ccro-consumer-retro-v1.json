@@ -1,0 +1,44 @@
+{
+  "id": "SARA-CCRO-CONSUMER-RETRO-01-03",
+  "owner": "N03",
+  "provider": "SARA",
+  "gateway": "N01",
+  "foundation": "Preserve native owner and the identity/correlation of each reciprocal governance relation.",
+  "principle": "The historical ingress of SARA capabilities must be integrated without adding a new direct service path.",
+  "law": "Active legacy SARA aliases and exact CCRO versions relay via the authenticated N01 hop; new operations cannot use direct rollback. Private continuity is restricted to N07. One admitted message ID is not repeated.",
+  "rule": "Preserve old direct rollback surface only for existing aliases; new CCRO calls require active/canary, signed request and verified provider/correlation receipt. Shadow GET only. No unknown-effect fallback.",
+  "mechanism": "Native peer client and existing API ingress plus standalone listener sharing the same SARA client.",
+  "provenance": {
+    "gateway_pr114": "76a1c8006d9bf0821cd237219eee58a362159613",
+    "manifest_sha256": "301208b3321f78f1a2dd00f0d0dad7998647760abfef0820c25136f90a1cc2b2",
+    "native_ccro_source": "9f28288c71d69919d7edd0ccb79f1dff914ec69f",
+    "cross_consumer_proof_sha256": "ac3a5c3fb8ffd11dbc10b1f76c79340a678cae83ddbd3c5b62b2a766c0f57c44"
+  },
+  "fruits": {
+    "state": "REAL_LOCAL_NATIVE_SIGNED_INGRESS",
+    "operations": [
+      "describe",
+      "validate",
+      "transition",
+      "reopen"
+    ],
+    "executed_distinct": 4,
+    "correlation_verified": 4,
+    "replay_first_dispatch": 1,
+    "replay_second_dispatch_denied": true,
+    "private_continuity_denied": true,
+    "blocked_root_slots": 13,
+    "transition_reopen_persisted": false
+  },
+  "limits": [
+    "No production, no all branch runtime claim; old legacy direct rollback remains explicit.",
+    "SARA source blob hashes not independently verified by its runtime; native commit pin matched.",
+    "Full discovery catalog and Vagus adoption remain separate."
+  ],
+  "rollback": "Revert only this addition and restore legacy direct mode for previous capabilities; preserve source histories and SARA state.",
+  "stack_reconciliation": {
+    "base_sha": "b3bd62d6bd534501d877fdd74c3f3983121376a8",
+    "proof_sha256": "30111be58596d9e570458866301249bb616a5122cbd15b957b3c637548c391f0",
+    "scope": "exact parallel governance branch plus bounded Mesh/CCRO delta; historical branch preserved; local process proof repeated"
+  }
+}

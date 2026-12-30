@@ -1,3 +1,4 @@
+import { signGoRequest, verifyGoLegacyResponse } from '../../src/mesh/GoMeshCanonical';
 import { randomUUID } from 'node:crypto';
 import {
   createSoulMeshMessage,
@@ -100,13 +101,13 @@ export class SoulMeshPeerClient {
       let outbound = attemptMessage;
 
       if (hmacSecret) {
-        const signed = signSoulMeshMessage(attemptMessage, hmacSecret);
+        const nativeSigned = signSoulMeshMessage(attemptMessage, hmacSecret);
+        const signed = target==='N07'?{...nativeSigned,hmac:signGoRequest(nativeSigned,hmacSecret,nativeSigned.nonce)}:nativeSigned;
         outbound = signed;
         headers['x-soul-mesh-nonce'] = signed.nonce;
         headers['x-soul-mesh-hmac'] = signed.hmac;
-      } else if (bearerToken) {
-        headers.authorization = `Bearer ${bearerToken}`;
       }
+      if (bearerToken) headers.authorization = `Bearer ${bearerToken}`;
 
       let response: Response;
       try {
@@ -133,13 +134,13 @@ export class SoulMeshPeerClient {
       if (
         body.correlationId !== attemptMessage.correlationId ||
         body.source !== target ||
-        body.target !== this.source
+        body.target !== this.source || body.capability !== attemptMessage.capability || !['response','error'].includes(body.kind)
       ) {
         throw new Error('MESH_RESPONSE_CORRELATION_MISMATCH');
       }
 
       // Verify authenticity before interpreting HTTP status or remote error semantics.
-      if (hmacSecret && !verifySoulMeshHmac(body, hmacSecret)) {
+      if (hmacSecret && !(target==='N07'?verifyGoLegacyResponse(attemptMessage,body,hmacSecret):verifySoulMeshHmac(body, hmacSecret))) {
         throw new Error('MESH_RESPONSE_HMAC_INVALID');
       }
 
