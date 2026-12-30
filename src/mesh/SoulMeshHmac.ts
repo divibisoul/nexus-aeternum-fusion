@@ -1,3 +1,4 @@
+import { signGoLegacyResponse } from './GoMeshCanonical';
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 
 function assertHmacSecret(secret: string): void {
@@ -110,7 +111,7 @@ export function signSoulMeshLegacyResponse(
     timestamp: Date.now(),
   };
   const nonceValue = randomUUID().replaceAll('-', '').padEnd(32, '0').slice(0, 32);
-  const hmac = createHmac('sha256', secret)
+  const hmac = request.source==='N07'?signGoLegacyResponse(message,secret,nonceValue):createHmac('sha256', secret)
     .update(canonicalLegacy(message, nonceValue), 'utf8')
     .digest('hex');
   return { ...message, nonce: nonceValue, hmac };
