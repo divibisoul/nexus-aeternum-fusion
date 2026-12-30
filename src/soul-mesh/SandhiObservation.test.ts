@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import {createHash,createHmac,randomUUID} from 'node:crypto';
+process.env.SOUL_SANDHI_OBSERVATION_ENABLED='true';
+process.env.SOUL_MESH_N01_URL='http://127.0.0.1:12345/api/soul-mesh';
+const key='local-pair-key-exact-32-chars-minimum';
+const meshKey='local-mesh-key-exact-32-chars-minimum';
+process.env.SOUL_CIRCULATION_N03_CCRO_KEY=key;
+process.env.SOUL_MESH_HMAC_SECRET=meshKey;
+const dig=(x:string|Buffer)=>createHash('sha256').update(x).digest('hex');
+const mac=(k:string,s:string)=>createHmac('sha256',k).update(s).digest('hex');
+let fail=false,forge=false,compact=false;const packets:any[]=[];
+globalThis.fetch=async(_url,init)=>{
+ const request=JSON.parse(String(init?.body));
+ assert.equal(request.target,'N01');
+ assert.equal(request.capability,'sara.origin.circulation@1.0.0');
+ const cap=request.payload.capability;const packet=request.payload.packet;
+ assert.equal(cap,'soul.event.deliver@1.0.0');
+ assert.equal(packet.origin,'N03');
+ assert.equal(packet.target,'CCRO');
+ const corr=request.correlationId;
+ assert.equal(packet.originProof,mac(key,'soul.circulation/3\nN03\nCCRO\n'+cap+'\n'+corr+'\n'+packet.body_b64));
+ const body=JSON.parse(Buffer.from(packet.body_b64,'base64').toString());
+ packets.push(body);
+ if(fail)throw new Error('uncertain');
+ const receipt={origin:'N03',consumer:'CCRO',state:'CONSUMED',eventId:body.eventId,correlationId:corr,bodySha256:dig(Buffer.from(packet.body_b64,'base64')),ccro_validation:true,...(compact?{sandhi:{state:'TEST_SIGNED_RESULT'}}:{})};
+ const receipt_b64=Buffer.from(JSON.stringify(receipt)).toString('base64');
+ const payload={receipt_b64,consumerProof:forge?'0'.repeat(64):mac(key,'soul.circulation/3/receipt\nN03\nCCRO\n'+cap+'\n'+corr+'\n'+receipt_b64)};
+ const response={protocol:'soul-mesh/1',contractVersion:'1.1.0',id:randomUUID(),correlationId:corr,source:'N01',target:'N03',kind:'response',capability:request.capability,payload,timestamp:Date.now(),nonce:randomUUID().replaceAll('-','')};
+ const hmac=mac(meshKey,JSON.stringify({version:'1.0',contractVersion:response.contractVersion,messageId:response.id,source:response.source,target:response.target,timestamp:response.timestamp,nonce:response.nonce,correlationId:response.correlationId,type:'TASK_RESULT',payload:{capability:response.capability,payload}}));
+ return new Response(JSON.stringify({...response,hmac}),{status:200});
+};
+const {sandhiStatuses,waitForSandhiIdle}=await import('./SandhiObservation');
+function verify(data:any){
+ assert.equal(data.kind,'ccro.sandhi.observation@1.0.0');
+ assert.equal(data.cycle_id.length,64);assert.notEqual(data.cycle_id,data.next_cycle_id);
+ assert.equal(data.prior_fruit_id,null);
+ assert.deepEqual(data.phases.map((x:any)=>x.phase),['BEGINNING','MIDDLE','END']);
+ assert.deepEqual(data.phases.map((x:any)=>x.evidence.state),['INPUT_RECEIVED','VALIDATED_AND_ROUTED','EFFECT_APPLIED']);
+ assert.equal(new Set(data.phases.map((x:any)=>x.evidence.artifact_sha256)).size,3);
+ assert.equal(data.phases.every((x:any)=>/^[0-9a-f]{64}$/.test(x.evidence.artifact_sha256)),true);
+ assert.ok(Buffer.byteLength(JSON.stringify(data))<=4096);
+}
+const {SoulMeshRouter}=await import('../mesh/SoulMeshRouter');
+ const {registerN03CapabilityRuntime}=await import('../mesh/N03MeshRuntime');
+ const router=registerN03CapabilityRuntime(new SoulMeshRouter());
+ function fixture(){const b=Buffer.alloc(48);b.write('RIFF',0);b.writeUInt32LE(40,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(16000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(4,40);b.writeInt16LE(100,44);b.writeInt16LE(-200,46);return b}
+ const bytes=fixture();
+ function req(corr:string,operation='normalize-pcm16',data=bytes.toString('base64')){return router.request('N02','N03','audio.transform',{mimeType:'audio/wav',data,operation},corr)}
+ const first=await router.dispatch(req('a')) as any;
+ assert.equal(first.transformed,true);const result=Buffer.from(first.data,'base64');assert.equal(result.readInt16LE(44),15564);assert.equal(result.readInt16LE(46),-31129);
+ await waitForSandhiIdle();assert.equal(packets.length,1);verify(packets[0].data);
+ assert.equal(JSON.stringify(packets[0].data).includes(bytes.toString('base64')),false);
+ assert.equal(sandhiStatuses()[0].state,'TRANSPORT_ONLY');
+ assert.deepEqual(packets[0].data.phases[2].evidence.measure,{outputBytes:48,changed:true});
+ assert.equal((await router.dispatch(req('a')) as any).transformed,true);
+ await waitForSandhiIdle();assert.equal(packets.length,1);
+ assert.equal((await router.dispatch(req('b','identity')) as any).transformed,false);
+ await assert.rejects(router.dispatch(req('invalid','normalize-pcm16','bad')));
+ await waitForSandhiIdle();assert.equal(packets.length,1);
+ fail=true;assert.equal((await router.dispatch(req('c')) as any).transformed,true);
+ await waitForSandhiIdle();assert.equal(packets.length,2);assert.equal(sandhiStatuses()[1].state,'UNCONFIRMED');
+ fail=false;forge=true;assert.equal((await router.dispatch(req('d')) as any).transformed,true);
+ await waitForSandhiIdle();assert.equal(packets.length,3);assert.equal(sandhiStatuses()[2].state,'UNCONFIRMED');
+ forge=false;compact=true;assert.equal((await router.dispatch(req('e')) as any).transformed,true);
+ await waitForSandhiIdle();assert.equal(packets.length,4);assert.equal(sandhiStatuses()[3].state,'SANDHI_RESULT_RECEIVED');
+ process.env.SOUL_SANDHI_OBSERVATION_ENABLED='false';assert.equal((await router.dispatch(req('f')) as any).transformed,true);
+ await waitForSandhiIdle();assert.equal(packets.length,4);
+ console.log('PASS actual PCM transform, signed pair transport, no raw data/no flag/no retry');
