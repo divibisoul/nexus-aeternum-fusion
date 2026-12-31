@@ -5,11 +5,45 @@ concurrency:
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - 'feat/ccro-sandhi-peer-reference-n03-20261230'
+    paths:
+      - 'src/soul-mesh/**'
+      - 'src/mesh/**'
+      - 'lib/soul-mesh/**'
+      - 'scripts/n03-ts-extension-loader.mjs'
+      - '.github/workflows/soul-mesh-ci.yml'
 
 permissions:
   contents: read
 jobs:
+  n03-native-circulation-boundary:
+    name: N03 native local PCM and signed circulation boundaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test existing local native mechanisms and signed fixture boundaries
+        env:
+          TEST_NUCLEUS: N03
+        run: >-
+          node --experimental-transform-types --loader ./scripts/n03-ts-extension-loader.mjs --test
+          src/soul-mesh/N01CirculationReceiver.test.ts
+          src/soul-mesh/OriginCirculation.test.ts
+          src/soul-mesh/LogicalOrigin.test.ts
+          src/soul-mesh/N03FederatedCirculation.test.ts
+          src/soul-mesh/SandhiObservation.test.ts
+          src/mesh/N03CapabilityRuntime.test.ts
+          src/mesh/SoulMeshHmac.test.ts
+
   verify:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
